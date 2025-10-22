@@ -1,20 +1,28 @@
-"use client"
-
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/button"
 import { Search } from "lucide-react"
+import { createClient } from "@/lib/prismicio"
+import { asText } from "@prismicio/client"
 
-export default function Hero() {
+export default async function Hero() {
+  const client = createClient()
+  const response = await client.getSingle("hero")
+  const hero = {
+    heading: asText(response.data.heading),
+    description: asText(response.data.description),
+    popular_searches: response.data.popular_searches,
+  }
+
   return (
     <section className="bg-white text-black py-24 px-4 border-b-8 border-black">
       <div className="max-w-4xl mx-auto text-center">
         <h1 className="text-7xl md:text-8xl font-black mb-6 text-balance leading-tight tracking-tighter animate-slide-in-up">
-          Find Your Dream Job
+          {hero?.heading}
         </h1>
         <p
           className="text-xl md:text-2xl mb-12 font-bold max-w-2xl mx-auto animate-slide-in-up"
           style={{ animationDelay: "100ms" }}
         >
-          Search through thousands of job listings and find the perfect opportunity
+          {hero?.description}
         </p>
 
         <div
@@ -39,21 +47,14 @@ export default function Hero() {
           style={{ animationDelay: "300ms" }}
         >
           <span className="font-black uppercase tracking-wide">Popular:</span>
-          <button className="bg-black text-white px-4 py-2 border-3 border-black font-bold hover:bg-white hover:text-black transition hover:shadow-lg">
-            Banking
-          </button>
-          <button className="bg-black text-white px-4 py-2 border-3 border-black font-bold hover:bg-white hover:text-black transition hover:shadow-lg">
-            Government
-          </button>
-          <button className="bg-black text-white px-4 py-2 border-3 border-black font-bold hover:bg-white hover:text-black transition hover:shadow-lg">
-            Teaching
-          </button>
-          <button className="bg-black text-white px-4 py-2 border-3 border-black font-bold hover:bg-white hover:text-black transition hover:shadow-lg">
-            Railway
-          </button>
-          <button className="bg-black text-white px-4 py-2 border-3 border-black font-bold hover:bg-white hover:text-black transition hover:shadow-lg">
-            Programming
-          </button>
+          {hero?.popular_searches?.map((item) => (
+            <button
+              key={item.search_term}
+              className="bg-black text-white px-4 py-2 border-3 border-black font-bold hover:bg-white hover:text-black transition hover:shadow-lg"
+            >
+              {item.search_term}
+            </button>
+          ))}
         </div>
       </div>
     </section>

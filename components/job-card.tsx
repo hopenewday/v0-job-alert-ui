@@ -1,20 +1,10 @@
-"use client"
-
 import Image from "next/image"
+import { JobPostDocument, CompanyDocument } from "@/lib/types"
+import { asText } from "@prismicio/client"
 
 interface JobCardProps {
-  id: string
-  title: string
-  company: string
-  posts: number
-  salary?: string
-  location: string
-  deadline: string
-  badge?: string
-  badgeColor?: string
-  image?: string
-  color: string
-  index?: number
+  job: JobPostDocument;
+  index?: number;
 }
 
 const colorClasses: Record<string, string> = {
@@ -36,35 +26,31 @@ const badgeStyles: Record<string, string> = {
 }
 
 export default function JobCard({
-  id,
-  title,
-  company,
-  posts,
-  salary,
-  location,
-  deadline,
-  badge,
-  badgeColor = "blue",
-  image,
-  color,
+  job,
   index = 0,
 }: JobCardProps) {
+  if (!job) {
+    return null;
+  }
+
+  const company = job.company as unknown as { data: CompanyDocument };
+
   return (
     <div
       className={`grid-item-${index % 10} animate-scale-in bg-white rounded-xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 hover:scale-105 cursor-pointer group border border-gray-100`}
     >
-      <div className={`relative h-40 overflow-hidden bg-gradient-to-br ${colorClasses[color]}`}>
-        {image ? (
+      <div className={`relative h-40 overflow-hidden bg-gradient-to-br ${colorClasses[job.color || "blue"]}`}>
+        {job.image ? (
           <Image
-            src={image || "/placeholder.svg"}
-            alt={company}
+            src={job.image.url || "/placeholder.svg"}
+            alt={job.title}
             fill
             className="object-cover group-hover:scale-110 transition-transform duration-300"
             loading="lazy"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <span className="text-6xl opacity-20">{company.charAt(0)}</span>
+            <span className="text-6xl opacity-20">{job.title.charAt(0)}</span>
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
@@ -72,43 +58,45 @@ export default function JobCard({
 
       {/* Content Section */}
       <div className="p-5">
-        {badge && (
+        {job.badge && (
           <div
-            className={`inline-block px-3 py-1 ${badgeStyles[badgeColor] || badgeStyles.blue} text-xs font-bold rounded-full mb-3`}
+            className={`inline-block px-3 py-1 ${badgeStyles[job.badge_color || "blue"] || badgeStyles.blue} text-xs font-bold rounded-full mb-3`}
           >
-            {badge}
+            {job.badge}
           </div>
         )}
 
         <h3 className="font-bold text-base mb-2 line-clamp-2 text-gray-900 group-hover:text-blue-600 transition-colors">
-          {title}
+          {job.title}
         </h3>
-        <p className="text-sm font-semibold text-gray-600 mb-4">{company}</p>
+        {company && company.data && (
+          <p className="text-sm font-semibold text-gray-600 mb-4">{asText(company.data.title)}</p>
+        )}
 
         <div className="grid grid-cols-2 gap-3 mb-4 text-xs">
           <div className="bg-gray-50 p-2 rounded-lg">
             <span className="font-bold text-gray-700 block">Posts</span>
-            <p className="text-gray-600 font-semibold">{posts}</p>
+            <p className="text-gray-600 font-semibold">{job.posts}</p>
           </div>
-          {salary && (
+          {job.salary && (
             <div className="bg-gray-50 p-2 rounded-lg">
               <span className="font-bold text-gray-700 block">Salary</span>
-              <p className="text-gray-600 font-semibold">{salary}</p>
+              <p className="text-gray-600 font-semibold">{job.salary}</p>
             </div>
           )}
         </div>
 
         <div className="text-xs mb-4 space-y-1">
           <p className="text-gray-600">
-            <span className="font-bold text-gray-700">📍</span> {location}
+            <span className="font-bold text-gray-700">📍</span> {job.location}
           </p>
           <p className="text-gray-600">
-            <span className="font-bold text-gray-700">📅</span> {deadline}
+            <span className="font-bold text-gray-700">📅</span> {job.deadline}
           </p>
         </div>
 
         <button
-          className={`w-full bg-gradient-to-r ${colorClasses[color]} text-white font-bold py-2 rounded-lg hover:shadow-lg transition-all duration-200 group-hover:translate-y-[-2px]`}
+          className={`w-full bg-gradient-to-r ${colorClasses[job.color || "blue"]} text-white font-bold py-2 rounded-lg hover:shadow-lg transition-all duration-200 group-hover:translate-y-[-2px]`}
         >
           View Details
         </button>
