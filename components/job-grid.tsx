@@ -5,28 +5,7 @@ import { JobPostDocument } from "@/lib/types"
 export default async function JobGrid() {
   const client = createClient()
   const jobs = await client.getAllByType("job_post", {
-    graphQuery: `
-      {
-        job_post {
-          ...job_postFields
-          company {
-            ...on company {
-              ...companyFields
-            }
-          }
-          category {
-            ...on category {
-              ...categoryFields
-            }
-          }
-          state {
-            ...on state_notification {
-              ...state_notificationFields
-            }
-          }
-        }
-      }
-    `,
+    fetchLinks: ["company.title", "category.name", "state_notification.name"],
   })
 
   return (
